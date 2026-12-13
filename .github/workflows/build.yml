@@ -1,0 +1,73 @@
+name: build-ipa
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  ROM_URL: "https://aka.doubaocdn.com/s/MxUqqBeiAB"
+
+jobs:
+  ipa:
+    runs-on: macos-14
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch rom
+        run: |
+          mkdir -p SF2CE/Resources
+          curl -fL --retry 3 --retry-delay 5 -o SF2CE/Resources/sf2ce.zip "$ROM_URL"
+          ls -l SF2CE/Resources/sf2ce.zip
+          unzip -l SF2CE/Resources/sf2ce.zip | tail -3
+
+      - name: Get core
+        run: |
+          rm -rf core
+          git clone --depth 1 https://github.com/libretro/fbalpha2012_cps1.git core
+          cp core/src/burner/libretro/libretro.h SF2CE/libretro.h
+
+      - name: Build core (static, arm64)
+        run: |
+          set -x
+          cd core
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          make platform=ios-arm64 IOSSDK="$SDK" STATIC_LINKING=1 TARGET=libfba.a -j$(sysctl -n hw.ncpu)
+          ls -l libfba.a
+          lipo -info libfba.a || true
+
+      - name: Xcodegen
+        run: |
+          brew install xcodegen
+          xcodegen generate
+          ls -l SF2CE.xcodeproj
+
+      - name: Build app
+        run: |
+          set -o pipefail
+          xcodebuild -project SF2CE.xcodeproj -target SF2CE -sdk iphoneos -configuration Release \\
+            ONLY_ACTIVE_ARCH=NO ARCHS=arm64 CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \\
+            CONFIGURATION_BUILD_DIR="$PWD/out" build 2>&1 | tee xcodebuild.log | tail -60
+
+      - name: Package ipa
+        run: |
+          rm -rf Payload && mkdir Payload
+          cp -R out/SF2CE.app Payload/
+          zip -qry SF2CE.ipa Payload
+          ls -lh SF2CE.ipa
+
+      - name: Publish artifacts
+        if: always()
+        run: |
+          mkdir -p dist
+          cp -f xcodebuild.log dist/xcodebuild.log 2>/dev/null || true
+          cp -f SF2CE.ipa dist/SF2CE.ipa 2>/dev/null || true
+          echo "run $(date -u +%FT%TZ) status=${{ job.status }}" > dist/status.txt
+          git config user.name "ci-bot"
+          git config user.email "ci@users.noreply.github.com"
+          git add -f dist
+          git commit -m "ci: build $(date -u +%Y%m%d-%H%M%S)" || true
+          git push origin HEAD:main || true

@@ -1,2 +1,15 @@
 # sf2ce-ios
-Street Fighter II' CE (DDJ easy-move hack) — standalone iOS app with 3 special buttons (light/medium/heavy), direction-based specials. iOS 11+, arm64, unsigned IPA for TrollStore.
+
+《街头霸王2 CE（DDJ Easy Move 补丁版）》iOS 单游戏打包版。
+
+## 设计
+- 横屏全屏，Metal 渲染，44.1/32kHz 立体声
+- 左侧八向十字键，右下 6 个拳脚（轻/中/重 × 拳/脚）
+- 左侧独立 3 个必杀键（轻/中/重），按方向决定招式：
+  - 不按方向 → 波动拳（→+P）
+  - 按前 → 升龙拳（↓+P）
+  - 按后 → 旋风腿（↓+K）
+- 站位互换时点右上角"换边"，前后方向对调
+
+## 兼容
+arm64，iOS 11.0+，未签名 IPA（TrollStore 直接装）
