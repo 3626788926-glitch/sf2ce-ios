@@ -15,6 +15,9 @@ targets:
     platform: iOS
     sources:
       - path: SF2CE
+        excludes:
+          - "Info.plist"
+          - "*.h"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.doubao.sf2ce
@@ -43,4 +46,3 @@ targets:
       - sdk: UIKit.framework
       - sdk: QuartzCore.framework
       - sdk: Foundation.framework
-      - sdk: AVFoundation.framework

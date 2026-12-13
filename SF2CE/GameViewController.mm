@@ -3,6 +3,7 @@
 #import <MetalKit/MetalKit.h>
 #import <AudioToolbox/AudioToolbox.h>
 #import <QuartzCore/QuartzCore.h>
+#include <string.h>
 #import "CoreBridge.h"
 
 enum { JB = 0, JY = 1, JSEL = 2, JST = 3, JUP = 4, JDN = 5, JLT = 6, JRT = 7, JA = 8, JX = 9, JL = 10, JR = 11 };
@@ -88,6 +89,7 @@ static void AQCallback(void *ud, AudioQueueRef q, AudioQueueBufferRef buf) {
     BOOL _flip;
     NSMutableArray<GButton *> *_dirBtns;
     UILabel *_sideLabel;
+    UILabel *_titleLabel;
 }
 
 - (BOOL)prefersStatusBarHidden { return YES; }
@@ -261,12 +263,11 @@ static void AQCallback(void *ud, AudioQueueRef q, AudioQueueBufferRef buf) {
     _sideLabel.font = [UIFont systemFontOfSize:12 weight:UIFontWeightMedium];
     [self.view addSubview:_sideLabel];
 
-    UILabel *title = [[UILabel alloc] init];
-    title.text = @"STREET FIGHTER II' CE";
-    title.textColor = [UIColor colorWithWhite:1.0 alpha:0.35];
-    title.font = [UIFont systemFontOfSize:13 weight:UIFontWeightHeavy];
-    [self.view addSubview:title];
-    _titleLabel = title;
+    _titleLabel = [[UILabel alloc] init];
+    _titleLabel.text = @"STREET FIGHTER II' CE";
+    _titleLabel.textColor = [UIColor colorWithWhite:1.0 alpha:0.35];
+    _titleLabel.font = [UIFont systemFontOfSize:13 weight:UIFontWeightHeavy];
+    [self.view addSubview:_titleLabel];
 }
 
 - (void)layoutControls {
@@ -321,7 +322,6 @@ static void AQCallback(void *ud, AudioQueueRef q, AudioQueueBufferRef buf) {
 
     _sideLabel.frame = CGRectMake(W - 22 - 220, 60, 220, 16);
     _sideLabel.textAlignment = NSTextAlignmentRight;
-
     _titleLabel.frame = CGRectMake(22, H - 26, 300, 16);
 }
 
